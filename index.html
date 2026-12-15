@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RocX DeFi delegation — Base Sepolia</title>
+  <style>
+    body { font-family: system-ui, -apple-system, Segoe UI, sans-serif; margin: 0; background: #0b1020; color: #eef2ff; }
+    main { max-width: 920px; margin: 0 auto; padding: 28px 18px 48px; }
+    .card { background: #151b31; border: 1px solid #2b3560; border-radius: 16px; padding: 20px; margin: 16px 0; }
+    h1 { font-size: 28px; margin: 0 0 8px; }
+    h2 { font-size: 19px; margin-top: 0; }
+    code, .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; word-break: break-all; }
+    .muted { color: #aab4d6; font-size: 13px; }
+    .warn { border-color: #8a6d1f; background: #2a2110; }
+    .status { padding: 12px 14px; border-radius: 12px; background: #1d2748; margin: 14px 0; }
+    .status.ok { background: #123524; }
+    .status.error { background: #4a1720; }
+    button { border: 0; border-radius: 12px; padding: 12px 16px; margin: 6px 8px 6px 0; font-weight: 700; cursor: pointer; background: #6d7cff; color: white; }
+    button.secondary { background: #2b3560; }
+    button:disabled { opacity: .45; cursor: not-allowed; }
+    li { margin: 12px 0; line-height: 1.45; }
+    pre { white-space: pre-wrap; background: #090d1a; border-radius: 12px; padding: 14px; min-height: 90px; max-height: 260px; overflow: auto; }
+  </style>
+</head>
+<body>
+<main>
+  <h1>RocX DeFi delegation</h1>
+  <p>Trang này chỉ tạo quyền giới hạn trên <strong>Base Sepolia testnet</strong> để Muse tự chạy DeFi RocX trong 30 ngày. Không yêu cầu seed/private key, không chuyển tiền thật.</p>
+
+  <section class="card warn">
+    <h2>Kiểm tra trước khi ký</h2>
+    <p>Chỉ ký nếu MetaMask hiển thị đúng ví RocX, mạng Base Sepolia và yêu cầu ký typed data cho DelegationManager. Nếu thấy mainnet, ví khác, approve unlimited hoặc transfer ra ví lạ: bấm Reject và báo Muse.</p>
+    <p>Ví RocX (delegator):<br><code id="delegator"></code></p>
+    <p>Session key của Muse (delegate):<br><code id="delegate"></code></p>
+    <p>DelegationManager:<br><code id="manager"></code></p>
+    <p>Hết hạn dự kiến: <strong id="expiry">30 ngày kể từ lúc bấm ký</strong></p>
+  </section>
+
+  <section class="card">
+    <h2>9 quyền sẽ ký</h2>
+    <ol id="actions"></ol>
+    <p class="muted">Mỗi quyền bị khóa target, method, calldata/số tiền, value, thời hạn 30 ngày và số lượt tối đa. Session key không thể rút tiền ra ví khác bằng các quyền này.</p>
+  </section>
+
+  <section class="card">
+    <h2>Thao tác</h2>
+    <div id="status" class="status">Bước 1: bấm kiểm tra MetaMask.</div>
+    <button id="connect">1. Kiểm tra MetaMask</button>
+    <button id="sign" disabled>2. Ký 9 delegation</button>
+    <button id="fund" class="secondary" disabled>3. Gửi 0,01 ETH test làm gas</button>
+    <br>
+    <button id="download" class="secondary" disabled>Tải file JSON đã ký</button>
+    <button id="copy" class="secondary" disabled>Copy JSON đã ký</button>
+    <p class="muted">Sau khi ký, tải file JSON và gửi lại cho Muse trong chat. File chỉ chứa chữ ký delegation testnet, không chứa private key.</p>
+    <pre id="log"></pre>
+  </section>
+</main>
+<script type="module" src="./app.js"></script>
+</body>
+</html>
