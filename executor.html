@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RocX DeFi executor — Base Sepolia</title>
+  <style>
+    body { font-family: system-ui, -apple-system, Segoe UI, sans-serif; margin: 0; background: #0b1020; color: #eef2ff; }
+    main { max-width: 920px; margin: 0 auto; padding: 28px 18px 48px; }
+    .card { background: #151b31; border: 1px solid #2b3560; border-radius: 16px; padding: 20px; margin: 16px 0; }
+    h1 { font-size: 28px; margin: 0 0 8px; }
+    h2 { font-size: 19px; margin-top: 0; }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; word-break: break-all; }
+    .muted { color: #aab4d6; font-size: 13px; }
+    .warn { border-color: #8a6d1f; background: #2a2110; }
+    .status { padding: 12px 14px; border-radius: 12px; background: #1d2748; margin: 14px 0; }
+    .status.ok { background: #123524; }
+    .status.error { background: #4a1720; }
+    button { border: 0; border-radius: 12px; padding: 12px 16px; margin: 6px 8px 6px 0; font-weight: 700; cursor: pointer; background: #6d7cff; color: white; }
+    button.secondary { background: #2b3560; }
+    button:disabled { opacity: .45; cursor: not-allowed; }
+    input { width: min(560px, 100%); box-sizing: border-box; padding: 11px 12px; border-radius: 10px; border: 1px solid #2b3560; background: #090d1a; color: #eef2ff; }
+    li { margin: 10px 0; line-height: 1.45; }
+    pre { white-space: pre-wrap; background: #090d1a; border-radius: 12px; padding: 14px; min-height: 110px; max-height: 300px; overflow: auto; }
+  </style>
+</head>
+<body>
+<main>
+  <h1>RocX DeFi executor 30 ngày</h1>
+  <p>Trang này deploy một contract giới hạn cứng trên <strong>Base Sepolia testnet</strong> và cấp đúng hạn mức để Muse tự chạy DeFi RocX mỗi ngày. Không yêu cầu seed/private key, không dùng tiền thật.</p>
+
+  <section class="card warn">
+    <h2>Kiểm tra trước khi duyệt</h2>
+    <p>Chỉ duyệt nếu MetaMask hiển thị đúng ví RocX và mạng Base Sepolia. Nếu thấy mainnet, ví khác, approve unlimited hoặc số tiền khác danh sách dưới đây: bấm Reject và báo Muse.</p>
+    <p>Ví RocX (owner):<br><code id="owner"></code></p>
+    <p>Operator của Muse:<br><code id="operator"></code></p>
+    <p>Executor contract:<br><code id="executor">Chưa deploy</code></p>
+  </section>
+
+  <section class="card">
+    <h2>6 giao dịch một lần duy nhất</h2>
+    <ol>
+      <li>Deploy executor: owner là ví RocX, operator là session key của Muse, hết hạn sau 30 ngày, tối đa 30 lần chạy, mỗi ngày UTC 1 lần.</li>
+      <li>Approve đúng <strong>630 USDC test</strong> cho executor.</li>
+      <li>Approve đúng <strong>150 aUSDC</strong> cho executor.</li>
+      <li>Credit delegation đúng <strong>300 USDC</strong> để executor borrow hộ ví bạn.</li>
+      <li>Nạp <strong>0,03 ETH test</strong> vào executor cho 30 lần swap 0,001 ETH.</li>
+      <li>Nạp <strong>0,01 ETH test</strong> gas cho operator.</li>
+    </ol>
+    <p class="muted">Contract không có hàm gọi tùy ý và không chuyển tài sản ra ví lạ. Chuỗi cố định mỗi ngày: faucet 1 USDC, supply/borrow/repay 10 USDC, withdraw 5 USDC, swap 0,001 ETH → USDC, swap 1 USDC → WETH. Owner có thể disable/rescue.</p>
+  </section>
+
+  <section class="card">
+    <h2>Thao tác</h2>
+    <div id="status" class="status">Bước đầu: bấm kiểm tra MetaMask.</div>
+    <button id="connect">1. Kiểm tra MetaMask</button>
+    <button id="run" disabled>2. Chạy 6 bước một lần</button>
+    <br>
+    <button id="download" class="secondary" disabled>Tải JSON executor</button>
+    <button id="copy" class="secondary" disabled>Copy JSON executor</button>
+    <p class="muted">Nếu đã deploy ở lượt trước nhưng trang bị tải lại, dán địa chỉ executor vào đây để tiếp tục các bước còn thiếu.</p>
+    <input id="existing" placeholder="0x... địa chỉ executor đã deploy">
+    <button id="useExisting" class="secondary">Dùng executor này</button>
+    <pre id="log"></pre>
+  </section>
+</main>
+<script type="module" src="./executor.js"></script>
+</body>
+</html>
