@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Thu hồi quyền executor RocX — Base Sepolia</title>
+<style>
+body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#0b1020;color:#eef1ff;margin:0;padding:24px}
+main{max-width:760px;margin:0 auto;background:#141b33;border:1px solid #2a3560;border-radius:16px;padding:24px}
+h1{font-size:22px;margin:0 0 8px} p,li{line-height:1.55;color:#c9d2f5} code{color:#9fd1ff;word-break:break-all}
+button{background:#5b7cff;color:white;border:0;border-radius:10px;padding:12px 18px;font-size:16px;cursor:pointer}
+button:disabled{opacity:.5;cursor:not-allowed}
+.warn{background:#3a2b12;border:1px solid #8a6a1f;border-radius:10px;padding:12px}
+#log{white-space:pre-wrap;background:#0b1020;border-radius:10px;padding:12px;min-height:120px;font-family:ui-monospace,monospace;font-size:13px}
+</style>
+</head>
+<body>
+<main>
+<h1>Thu hồi hết quyền executor RocX</h1>
+<p>Trang này chỉ chạy trên <b>Base Sepolia testnet</b> với ví RocX <code>0xbB95cfd800dF9F36059a6c46d5E4CEf69b768a3A</code>.</p>
+<p>Executor: <code>0x912C62124a569fBCB77298a26d08F1977cBAD21b</code></p>
+<ol>
+<li>Approve USDC cho executor → <b>0</b> (hiện 609)</li>
+<li>Approve aUSDC cho executor → <b>0</b> (hiện 145)</li>
+<li>Credit delegation cho executor → <b>0</b> (hiện 290)</li>
+<li><b>Disable</b> executor vĩnh viễn</li>
+<li><b>Rescue 0,029 ETH test</b> còn trong executor về ví của bạn</li>
+</ol>
+<p class="warn">Chỉ duyệt khi MetaMask hiện <b>Base Sepolia</b>, đúng ví RocX và số approve là <b>0</b>. Nếu hiện mainnet, ví khác hoặc số khác thì Reject.</p>
+<button id="run">Kết nối MetaMask và thu hồi 5 bước</button>
+<p id="status"></p>
+<div id="log"></div>
+</main>
+<script>
+const OWNER='0xbB95cfd800dF9F36059a6c46d5E4CEf69b768a3A';
+const EXECUTOR='0x912C62124a569fBCB77298a26d08F1977cBAD21b';
+const USDC='0xba50Cd2A20f6DA35D788639E581bca8d0B5d4D5f';
+const AUSDC='0x10F1A9D11CDf50041f3f8cB7191CBE2f31750ACC';
+const DEBT='0xFB3e85601b7fEb3691bbb8779Ef0E1069E347204';
+const CHAIN='0x14a34'; // 84532 Base Sepolia
+const padAddr=a=>a.toLowerCase().replace('0x','').padStart(64,'0');
+const padUint=n=>BigInt(n).toString(16).padStart(64,'0');
+const steps=[
+ ['1/5 Thu hồi approve USDC -> 0',USDC,'0x095ea7b3'+padAddr(EXECUTOR)+padUint(0)],
+ ['2/5 Thu hồi approve aUSDC -> 0',AUSDC,'0x095ea7b3'+padAddr(EXECUTOR)+padUint(0)],
+ ['3/5 Thu hồi credit delegation -> 0',DEBT,'0xc04a8a10'+padAddr(EXECUTOR)+padUint(0)],
+ ['4/5 Disable executor',EXECUTOR,'0x2f2770db'],
+ ['5/5 Rescue 0.029 ETH test ve vi',EXECUTOR,'0x7a4e4ecf'+padAddr('0x0000000000000000000000000000000000000000')+padUint('29000000000000000')],
+];
+const logEl=document.getElementById('log');
+const statusEl=document.getElementById('status');
+function log(s){logEl.textContent+=s+'\n';}
+async function waitReceipt(hash){
+ for(let i=0;i<120;i++){
+  const r=await window.ethereum.request({method:'eth_getTransactionReceipt',params:[hash]});
+  if(r){ if(r.status!=='0x1') throw new Error('Transaction reverted: '+hash); return r; }
+  await new Promise(res=>setTimeout(res,2000));
+ }
+ throw new Error('Timeout waiting receipt: '+hash);
+}
+document.getElementById('run').onclick=async()=>{
+ const btn=document.getElementById('run'); btn.disabled=true; logEl.textContent='';
+ try{
+  if(!window.ethereum) throw new Error('Khong thay MetaMask. Hay mo trang bang Chrome co MetaMask.');
+  const accounts=await window.ethereum.request({method:'eth_requestAccounts'});
+  if(!accounts[0]||accounts[0].toLowerCase()!==OWNER.toLowerCase()) throw new Error('Sai vi. Hay chon dung vi RocX '+OWNER);
+  let chain=await window.ethereum.request({method:'eth_chainId'});
+  if(chain!==CHAIN){
+   await window.ethereum.request({method:'wallet_switchEthereumChain',params:[{chainId:CHAIN}]});
+   chain=await window.ethereum.request({method:'eth_chainId'});
+  }
+  if(chain!==CHAIN) throw new Error('Sai mang. Can Base Sepolia (84532).');
+  log('Vi va mang OK: '+accounts[0]+' / Base Sepolia');
+  for(const [label,to,data] of steps){
+   statusEl.textContent='Dang cho duyet: '+label;
+   log(label+' ...');
+   const hash=await window.ethereum.request({method:'eth_sendTransaction',params:[{from:OWNER,to,data,value:'0x0'}]});
+   log('Tx: '+hash);
+   await waitReceipt(hash);
+   log('OK: '+label);
+  }
+  statusEl.textContent='Xong het. Executor da bi thu hoi quyen, disable va rut ETH test ve vi.';
+  log('HOAN TAT 5/5');
+ }catch(e){
+  statusEl.textContent='Dung lai: '+(e&&e.message?e.message:e);
+  log('LOI: '+(e&&e.message?e.message:e));
+ }finally{btn.disabled=false;}
+};
+</script>
+</body>
+</html>
